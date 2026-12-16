@@ -14,10 +14,15 @@ with a stem mixer, a mashup timeline and a guided remix builder in one window.
 ![Rust](https://img.shields.io/badge/built%20with-Rust%20%2B%20WebView2-f46623?style=flat-square)
 ![Runs offline](https://img.shields.io/badge/runs-100%25%20offline-3ddc84?style=flat-square)
 ![Price: free](https://img.shields.io/badge/price-free-3ddc84?style=flat-square)
+![Licence: MIT](https://img.shields.io/badge/licence-MIT-8a8f98?style=flat-square)
 
 ### [Download for Windows](../../releases/latest) &nbsp;·&nbsp; [How it was built](docs/HOW-IT-WAS-BUILT.md) &nbsp;·&nbsp; [Version history](CHANGELOG.md)
 
 <br>
+
+<img src="docs/media/fusionstems-demo.gif" alt="One song's waveform pulling apart into vocals, drums, bass and other" width="920">
+
+<br><br>
 
 <img src="docs/images/03-mixer.png" alt="FusionStems with a split song open in the mixer: vocals, drums, bass and other as four waveforms" width="920">
 
@@ -219,5 +224,4 @@ It is a separate program that the app runs. Its licence is in the zip, and its s
 
 ## Licence
 
-FusionStems is free to download and use.
-The source is published so you can read it and learn from it. Copyright (c) 2026 LinderFusion Tech, all rights reserved.
+FusionStems is free to download and use. The source code is under the [MIT licence](LICENSE): read it, learn from it, build on it. FFmpeg is a separate program under the GPL, and the other third-party parts keep their own licences, all in [`licenses/`](licenses).
