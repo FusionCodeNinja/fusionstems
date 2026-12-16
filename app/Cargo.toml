@@ -1,0 +1,51 @@
+# FusionStems: split any song into vocals, drums, bass and the rest.
+[package]
+name = "fusionstems"
+version = "1.4.1"
+edition = "2021"
+description = "FusionStems: split a song into vocals, drums, bass and more"
+
+[[bin]]
+name = "FusionStems"
+path = "src/main.rs"
+
+[dependencies]
+serde_json = "1"
+rustfft = "6"
+sha2 = "0.10"
+ort = { version = "=2.0.0-rc.12", default-features = false, features = ["std", "load-dynamic", "api-24"] }
+
+[target.'cfg(windows)'.dependencies]
+ort = { version = "=2.0.0-rc.12", default-features = false, features = ["std", "load-dynamic", "api-24", "directml"] }
+wry = "0.45"
+tao = "0.30"
+webview2-com = "0.33"
+windows = { version = "0.58", features = ["Win32_Foundation", "Win32_System_Com", "Win32_UI_Shell", "Win32_UI_Shell_Common"] }
+windows-sys = { version = "0.59", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Dwm",
+    "Win32_Security",
+    "Win32_Storage_FileSystem",
+    "Win32_System_JobObjects",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Power",
+    "Win32_System_Threading",
+    "Win32_UI_Shell",
+    "Win32_UI_Shell_Common",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[features]
+test-hooks = []
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true
+
+[profile.dev]
+opt-level = 2
+
+[patch.crates-io]
+webview2-com-sys = { path = "vendor/webview2-com-sys" }

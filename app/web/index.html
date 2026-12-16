@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FusionStems</title>
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js"></script>
+<script src="fb-dsp.js" defer></script>
+<script src="fb-sounds.js" defer></script>
+<script src="fb-synth.js" defer></script>
+<script src="fb-engine.js" defer></script>
+<script src="fb-music.js" defer></script>
+<script src="fb-starters.js" defer></script>
+<script src="app.js" defer></script>
+<script src="remix.js" defer></script>
+<script src="mash.js" defer></script>
+</head>
+<body>
+<div class="app" id="app">
+  <header class="top">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" class="logo-bg"/><rect x="5" y="6" width="17" height="4" class="s-vocals"/><rect x="5" y="11.5" width="11" height="4" class="s-drums"/><rect x="5" y="17" width="14" height="4" class="s-bass"/><rect x="5" y="22.5" width="8" height="4" class="s-other"/></svg>
+      <h1>Fusion<b>Stems</b></h1>
+    </div>
+    <input id="search" class="search" type="search" placeholder="Find a song" autocomplete="off" spellcheck="false" aria-label="Find a song" hidden>
+    <div class="topacts">
+      <button type="button" class="btn primary" id="addBtn" title="Add songs (Ctrl+O)">Add songs</button>
+      <button type="button" class="btn" id="mashBtn" title="Put one song's vocals over another song's beat">Mashup</button>
+      <button type="button" class="btn" id="remixBtn" title="Rebuild a split song as an electro or trance track, with a guide">Remix</button>
+      <button type="button" class="btn" id="outBtn" title="Open the folder the parts are saved in">Output folder</button>
+      <button type="button" class="btn" id="lookBtn" title="Themes, colours, text size">Colours</button>
+      <button type="button" class="btn" id="helpBtn" title="Keyboard shortcuts (?)">Shortcuts</button>
+    </div>
+  </header>
+
+  <div class="missing" id="missing" hidden></div>
+
+  <div class="body">
+    <aside class="side" aria-label="Split settings">
+      <h2>How to split</h2>
+      <div class="field">
+        <span class="lab" id="partsLab">Parts</span>
+        <div class="seg" role="radiogroup" aria-labelledby="partsLab" id="sixSeg">
+          <button type="button" role="radio" data-v="false">4 parts</button>
+          <button type="button" role="radio" data-v="true">6 parts</button>
+        </div>
+        <p class="hint" id="partsHint"></p>
+      </div>
+      <div class="field">
+        <span class="lab" id="qLab">Quality</span>
+        <div class="seg" role="radiogroup" aria-labelledby="qLab" id="qSeg">
+          <button type="button" role="radio" data-v="fast">Fast</button>
+          <button type="button" role="radio" data-v="normal">Normal</button>
+          <button type="button" role="radio" data-v="best">Best</button>
+        </div>
+        <p class="hint" id="qHint"></p>
+      </div>
+
+      <h2>What to save</h2>
+      <div class="field">
+        <div class="presets" id="savePresets">
+          <button type="button" class="btn small" data-p="all">All parts</button>
+          <button type="button" class="btn small" data-p="karaoke">Karaoke</button>
+          <button type="button" class="btn small" data-p="drummer">Drummer</button>
+          <button type="button" class="btn small" data-p="bassist">Bassist</button>
+        </div>
+        <div class="checks" id="partChecks"></div>
+        <span class="lab sub">Ready-made mixes</span>
+        <div class="checks" id="extraChecks"></div>
+        <p class="hint bad" id="saveWarn" hidden>Nothing is ticked, so there would be nothing to save.</p>
+      </div>
+
+      <h2>Files</h2>
+      <div class="field">
+        <span class="lab" id="fmtLab">File type</span>
+        <div class="seg" role="radiogroup" aria-labelledby="fmtLab" id="fmtSeg">
+          <button type="button" role="radio" data-v="wav">WAV</button>
+          <button type="button" role="radio" data-v="flac">FLAC</button>
+          <button type="button" role="radio" data-v="mp3">MP3</button>
+        </div>
+        <div class="seg" role="radiogroup" aria-label="WAV and FLAC detail" id="bitsSeg">
+          <button type="button" role="radio" data-v="16">16-bit</button>
+          <button type="button" role="radio" data-v="24">24-bit</button>
+          <button type="button" role="radio" data-v="32">32-bit float</button>
+        </div>
+        <div class="seg" role="radiogroup" aria-label="MP3 quality" id="rateSeg">
+          <button type="button" role="radio" data-v="192">192 kbps</button>
+          <button type="button" role="radio" data-v="256">256 kbps</button>
+          <button type="button" role="radio" data-v="320">320 kbps</button>
+        </div>
+        <p class="hint" id="fmtHint"></p>
+      </div>
+      <div class="field">
+        <span class="lab" id="whereLab">Save to</span>
+        <div class="seg" role="radiogroup" aria-labelledby="whereLab" id="whereSeg">
+          <button type="button" role="radio" data-v="folder">One folder</button>
+          <button type="button" role="radio" data-v="beside">Beside each song</button>
+        </div>
+        <p class="path" id="folderPath"></p>
+        <button type="button" class="btn small" id="folderBtn">Change folder</button>
+        <label class="check"><input type="checkbox" id="subChk"><span>Give each song its own folder</span></label>
+      </div>
+      <div class="field">
+        <span class="lab" id="nameLab">File names</span>
+        <div class="seg" role="radiogroup" aria-labelledby="nameLab" id="nameSeg">
+          <button type="button" role="radio" data-v="after">Song (Vocals)</button>
+          <button type="button" role="radio" data-v="before">Vocals - Song</button>
+        </div>
+      </div>
+
+      <details class="more" id="more">
+        <summary>More options</summary>
+        <div class="morebody">
+        <label class="check"><input type="checkbox" id="analyseChk"><span>Find each song's tempo (BPM) and key</span></label>
+        <div class="field">
+          <span class="lab" id="gpuLab">Run on</span>
+          <div class="seg" role="radiogroup" aria-labelledby="gpuLab" id="gpuSeg">
+            <button type="button" role="radio" data-v="false">Processor</button>
+            <button type="button" role="radio" data-v="true">Graphics card</button>
+          </div>
+          <p class="hint" id="gpuHint"></p>
+        </div>
+        <div class="field">
+          <span class="lab" id="coresLab">Processor use</span>
+          <div class="seg" role="radiogroup" aria-labelledby="coresLab" id="coresSeg">
+            <button type="button" role="radio" data-v="all">Full speed</button>
+            <button type="button" role="radio" data-v="half">Gentle</button>
+          </div>
+          <p class="hint" id="coresHint"></p>
+        </div>
+        <label class="check"><input type="checkbox" id="awakeChk"><span>Keep the PC awake while songs are being split</span></label>
+        <label class="check"><input type="checkbox" id="soundChk"><span>Play a sound when everything is done</span></label>
+        <div class="field">
+          <span class="lab" id="waveLab">Waveforms</span>
+          <div class="seg" role="radiogroup" aria-labelledby="waveLab" id="waveSeg">
+            <button type="button" role="radio" data-v="solid">Solid</button>
+            <button type="button" role="radio" data-v="bars">Bars</button>
+            <button type="button" role="radio" data-v="mirror">Half</button>
+          </div>
+        </div>
+        <label class="check"><input type="checkbox" id="metersChk"><span>Show level meters in the mixer</span></label>
+        </div>
+      </details>
+      <p class="hint foot">Changes apply to songs you add from now on. Everything runs on this computer; nothing is uploaded. <span id="ver"></span></p>
+    </aside>
+
+    <main class="main">
+      <section class="empty" id="empty">
+        <div class="dropbox">
+          <h2>Drop songs here</h2>
+          <p>or use <b>Add songs</b>. Each one is split into vocals, drums, bass and the rest.</p>
+          <button type="button" class="btn primary" id="addBtn2">Add songs</button>
+        </div>
+      </section>
+      <section class="songs" id="songsWrap" hidden>
+        <div class="listhead"><h2>Songs</h2><span class="count" id="count"></span><span class="grow"></span>
+          <button type="button" class="btn small" id="stopAllBtn" hidden>Stop all</button>
+          <button type="button" class="btn small" id="clearBtn" hidden title="Takes finished and stopped songs off this list. The files stay.">Clear finished</button>
+        </div>
+        <ul class="list" id="list"></ul>
+        <p class="nomatch hint" id="nomatch" hidden>No song matches that.</p>
+      </section>
+      <section class="mixer" id="mixer" hidden aria-label="Mixer">
+        <div class="mixhead">
+          <div class="mixtitle"><h2 id="mixTitle"></h2><p class="hint" id="mixInfo"></p><p class="hint" id="mixNote"></p></div>
+          <div class="quick" id="quick"></div>
+        </div>
+        <div class="transport">
+          <button type="button" class="btn primary play" id="playBtn" disabled>Play</button>
+          <span class="time" id="time">0:00 / 0:00</span>
+          <span class="loading" id="loading" hidden>Loading the parts…</span>
+          <label class="inl" title="Slower for practice. The pitch drops with the speed here; Save this mix can slow it down without changing the pitch."><span>Speed</span>
+            <select id="speedSel"><option value="0.5">50%</option><option value="0.6">60%</option><option value="0.7">70%</option><option value="0.8">80%</option><option value="0.9">90%</option><option value="1" selected>100%</option><option value="1.1">110%</option><option value="1.25">125%</option></select></label>
+          <span class="loopbox">
+            <button type="button" class="btn small" id="loopBtn" aria-pressed="false" title="Repeat a stretch of the song (L). Hold Shift and drag across a waveform to choose it.">Loop</button>
+            <button type="button" class="btn small" id="loopA" title="Loop starts here ([)">Start</button>
+            <button type="button" class="btn small" id="loopB" title="Loop ends here (])">End</button>
+            <span class="hint" id="loopText"></span>
+          </span>
+          <span class="grow"></span>
+          <label class="inl" title="Overall volume"><span>Volume</span><input type="range" id="masterVol" min="0" max="100" value="100" aria-label="Overall volume"></label>
+          <button type="button" class="btn rec" id="recBtn" disabled aria-pressed="false" title="Record what you play, with every mute, solo and volume move, as its own MP3 (R)">Record</button>
+          <button type="button" class="btn" id="saveMixBtn" disabled title="Save what you hear as a new file (Ctrl+S)">Save this mix…</button>
+          <button type="button" class="btn quiet" id="closeMix" title="Close the mixer (Esc)">Close</button>
+        </div>
+        <div class="finish" title="These apply to every file saved from the mixer: Save this mix, Record and New beat. They change the saved file, not what you hear here.">
+            <b>Saved files</b>
+            <label class="inl"><span>Hiss</span><select id="hissSel" aria-label="Take hiss off saved files"><option value="0">Leave it</option><option value="1">Take a little off</option><option value="2">Take a lot off</option></select></label>
+            <label class="inl"><span>Louder</span><input type="range" id="louder" min="0" max="12" step="1" value="0" aria-label="Make saved files louder"><span class="hint" id="louderSay">as it is</span></label>
+        </div>
+        <div class="beatbar" id="beatBar" hidden>
+          <b>New beat</b>
+          <label class="inl"><span>Style</span><select id="beatStyle"></select></label>
+          <button type="button" class="btn small" id="beatNext" title="Write a different pattern in this style">Another pattern</button>
+          <button type="button" class="btn small" id="beatBack" title="Put the song's own drums back">Back to the song's drums</button>
+          <button type="button" class="btn small primary" id="beatSave" title="Save what the mixer is playing now, start to finish, as an MP3 beside the song">Save as MP3</button>
+          <span class="hint" id="beatStatus"></span>
+        </div>
+        <p class="hint nolanes" id="nolanes" hidden>No separate parts were saved for this song, only the mixes below. Tick parts under What to save and use Split again to get them.</p>
+        <div class="lanes" id="lanes"></div>
+        <div class="extras" id="extras"></div>
+      </section>
+      <section class="remix mash" id="mash" hidden aria-label="Mashup">
+        <div class="rxhead">
+          <button type="button" class="btn small" id="mxBack">Back to songs</button>
+          <h2>Mashup</h2>
+          <span class="grow"></span>
+          <label class="inl"><span>Vocals from</span><select id="mxA"></select></label>
+          <label class="inl"><input type="number" id="mxBpmA" min="40" max="240" step="0.01" aria-label="Tempo of the vocals' song"><span>BPM</span></label>
+          <span class="hint" id="mxKeyA"></span>
+          <label class="inl"><span>Beat from</span><select id="mxB"></select></label>
+          <label class="inl"><input type="number" id="mxBpmB" min="40" max="240" step="0.01" aria-label="Tempo of the beat's song"><span>BPM</span></label>
+          <span class="hint" id="mxKeyB"></span>
+        </div>
+        <div class="rxbody">
+          <aside class="rxguide" aria-label="Guide">
+            <h3>Tempo</h3>
+            <div class="seg" role="radiogroup" aria-label="Which tempo to use" id="mxTempo">
+              <button type="button" role="radio" data-v="middle">Meet in the middle</button>
+              <button type="button" role="radio" data-v="vocals">Vocals'</button>
+              <button type="button" role="radio" data-v="beat">Beat's</button>
+            </div>
+            <label class="inl"><span>Move the vocals' key by</span><input type="number" id="mxSemi" min="-12" max="12" step="1" value="0"><span>semitones</span></label>
+            <label class="check"><input type="checkbox" id="mxDuck"><span>Turn the beat down a little while the vocals sing</span></label>
+            <button type="button" class="btn small" id="mxPhrases" title="Cut the vocals at their silences so each line is its own piece you can move">Split the vocals into phrases</button>
+            <h3>Guide</h3>
+            <ul class="rxfound" id="mxFound"></ul>
+            <h3>Suggestions</h3>
+            <ul class="rxtips" id="mxTips"></ul>
+            <p class="hint">Drag a piece to move it. Drag its ends to trim it, and the small squares at its top corners to fade it in or out. The yellow flag on the vocals is the first word; that is the point that snaps to the bars. Hold Alt to move freely. Right-click a piece for more.</p>
+          </aside>
+          <div class="rxmain">
+            <div class="mxtools">
+              <button type="button" class="btn primary play" id="mxPlay" disabled>Play</button>
+              <span class="time" id="mxTime">0:00</span>
+              <button type="button" class="btn small" id="mxLoop" aria-pressed="false" title="Repeat the stretch chosen on the bar numbers (L)">Loop</button>
+              <span class="mxsep"></span>
+              <span class="hint">Snap</span>
+              <div class="seg small" role="radiogroup" aria-label="Snap to" id="mxSnap">
+                <button type="button" role="radio" data-v="bar">Bar</button>
+                <button type="button" role="radio" data-v="beat">Beat</button>
+                <button type="button" role="radio" data-v="off">Off</button>
+              </div>
+              <span class="mxsep"></span>
+              <button type="button" class="btn small" id="mxSplit" title="Cut the piece at the playhead (S)">Split</button>
+              <button type="button" class="btn small" id="mxDelete" title="Remove the selected piece (Delete)">Delete</button>
+              <button type="button" class="btn small" id="mxDup" title="Copy the selected piece right after itself (Ctrl+D)">Duplicate</button>
+              <button type="button" class="btn small" id="mxBar1" aria-pressed="false" title="If the bar lines don't sit on the beat: press this, then click the first kick of any bar (B)">Set bar 1</button>
+              <span class="mxsep"></span>
+              <button type="button" class="btn small" id="mxUndo" title="Undo (Ctrl+Z)">Undo</button>
+              <button type="button" class="btn small" id="mxRedo" title="Redo (Ctrl+Y)">Redo</button>
+            </div>
+            <div class="mxlanes" id="mxLanes">
+              <div class="mxrow ruler"><div class="mxlhead"><span class="mxzoom"><span class="hint">Zoom</span><button type="button" class="tg" id="mxZoomOut" title="Zoom out (-)" aria-label="Zoom out">-</button><button type="button" class="tg" id="mxZoomIn" title="Zoom in (+)" aria-label="Zoom in">+</button><button type="button" class="tg wide" id="mxFit" title="Show the whole mashup">Fit</button></span></div><canvas id="mxRuler" class="mxwave"></canvas></div>
+              <div id="mxRows"></div>
+              <div class="mxhead" id="mxHead" hidden></div>
+              <div class="mxtip" id="mxTip" hidden></div>
+              <div class="mxmenu" id="mxMenu" role="menu" hidden></div>
+              <div class="mxscroll"><canvas id="mxOver" title="The whole mashup. Click to jump, drag the window to scroll."></canvas><div class="mxthumb" id="mxThumb"></div></div>
+            </div>
+            <p class="hint">Click the bar numbers to move the playhead; drag across them to repeat a stretch. Ctrl + mouse wheel zooms, the wheel alone scrolls.</p>
+            <div class="rxbar">
+              <span class="hint" id="mxStatus"></span>
+              <span class="grow"></span>
+              <button type="button" class="btn small quiet" id="mxReset" title="Put everything back to the first layout for these two songs">Start over</button>
+              <input type="text" id="mxName" maxlength="90" autocomplete="off" spellcheck="false" aria-label="Name of the mashup">
+              <button type="button" class="btn primary" id="mxSave" disabled>Save mashup</button>
+            </div>
+            <p class="hint" id="mxResult" hidden></p>
+          </div>
+        </div>
+      </section>
+      <section class="remix" id="remix" hidden aria-label="Remix">
+        <div class="rxhead">
+          <button type="button" class="btn small" id="rxBack">Back to songs</button>
+          <h2 id="rxTitle"></h2>
+          <span class="grow"></span>
+          <label class="inl"><span>Style</span><select id="rxStyle"></select></label>
+          <label class="inl"><span>Tempo</span><input type="number" id="rxBpm" min="60" max="200" step="1"><span>BPM</span></label>
+          <label class="inl"><span>Key</span><select id="rxKey"></select></label>
+        </div>
+        <div class="rxbody">
+          <aside class="rxguide" aria-label="Guide">
+            <h3>Guide</h3>
+            <p class="hint" id="rxBusy" hidden>Listening to the song…</p>
+            <ul class="rxfound" id="rxFound"></ul>
+            <h3 id="rxTipsH">Suggestions</h3>
+            <ul class="rxtips" id="rxTips"></ul>
+            <h3>New ideas</h3>
+            <div class="rxideas">
+              <button type="button" class="btn small" data-idea="drums">New drums</button>
+              <button type="button" class="btn small" data-idea="bass">New bass</button>
+              <button type="button" class="btn small" data-idea="chords">New chords</button>
+              <button type="button" class="btn small" data-idea="lead">New lead</button>
+              <button type="button" class="btn small" data-idea="hook" id="rxNextHook">Another hook</button>
+              <button type="button" class="btn small" data-idea="reset">Start over</button>
+            </div>
+            <p class="hint">The drums, bass, chords and lead are new, written in the song's key. The vocals and any of the song's own parts are the real ones, fitted to the tempo.</p>
+          </aside>
+          <div class="rxmain">
+            <div class="rxstrip">
+              <div class="rxstriphead"><b>The song</b><span class="hint">Drag the Hook box to choose which 8 bars the remix uses. The Verse box is the second stretch. Double-click anywhere to put the hook there.</span><span class="hint" id="rxStripSay"></span></div>
+              <canvas id="rxStrip"></canvas>
+            </div>
+            <div class="rxgridwrap"><canvas id="rxRuler" title="Click a bar to play from there"></canvas><table class="rxgrid" id="rxGrid"></table><div class="rxplayhead" id="rxPlayhead" hidden></div></div>
+            <div class="mxmenu" id="rxMenu" role="menu" hidden></div>
+            <p class="hint" id="rxGridHint">Click a box to switch that part on or off in that section. Click a section's name to play from there, or a bar number to play from that bar. Edit changes a section's length or kind, copies, moves or removes it, or adds one after it.</p>
+            <div class="rxbar">
+              <button type="button" class="btn primary play" id="rxPlay" disabled>Play</button>
+              <span class="time" id="rxTime">0:00 / 0:00</span>
+              <button type="button" class="btn small" id="rxLoop" aria-pressed="false" title="Keep repeating the section that is playing">Loop section</button>
+              <span class="hint" id="rxStatus"></span>
+              <span class="grow"></span>
+              <input type="text" id="rxName" maxlength="90" autocomplete="off" spellcheck="false" aria-label="Name of the remix">
+              <button type="button" class="btn primary" id="rxSave" disabled>Save remix</button>
+            </div>
+            <p class="hint" id="rxResult" hidden></p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="dropveil" id="dropveil" hidden><div>Drop to add these songs</div></div>
+  <div class="toast" id="toast" role="status" hidden></div>
+
+  <dialog id="nameDlg">
+    <form method="dialog" id="nameForm">
+      <h3>Save this mix</h3>
+      <p class="hint">Saved beside the song's parts, with the volumes, left/right and mutes as they are now.</p>
+      <label class="lab" for="nameInput">Name</label>
+      <input type="text" id="nameInput" maxlength="60" autocomplete="off" spellcheck="false">
+      <div class="dlgrow">
+        <label class="lab" for="mixFmt">File type</label>
+        <select id="mixFmt"><option value="wav">WAV</option><option value="flac">FLAC</option><option value="mp3">MP3</option></select>
+      </div>
+      <div class="dlgrow">
+        <label class="lab" for="mixTempo">Speed</label>
+        <span class="unit"><input type="number" id="mixTempo" min="50" max="150" step="1" value="100"> %</span>
+      </div>
+      <p class="hint" id="tempoHint">The pitch stays the same.</p>
+      <div class="dlgrow">
+        <label class="lab" for="mixKey">Key</label>
+        <span class="unit"><input type="number" id="mixKey" min="-12" max="12" step="1" value="0"> semitones</span>
+      </div>
+      <p class="hint" id="keyHint">Up or down, speed unchanged.</p>
+      <label class="check" id="loopOnlyRow" hidden><input type="checkbox" id="loopOnly"><span id="loopOnlyText">Only the loop</span></label>
+      <div class="dlgacts">
+        <button type="button" class="btn" id="nameCancel">Cancel</button>
+        <button type="submit" class="btn primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="helpDlg">
+    <h3>Keyboard shortcuts</h3>
+    <table class="keys">
+      <tr><th>Space</th><td>Play or pause</td></tr>
+      <tr><th>Left / Right</th><td>Back or forward 5 seconds (with Shift, 1 second)</td></tr>
+      <tr><th>Home</th><td>Back to the start</td></tr>
+      <tr><th>1 to 6</th><td>Mute that part</td></tr>
+      <tr><th>Shift + 1 to 6</th><td>Solo that part</td></tr>
+      <tr><th>0</th><td>Everything back on</td></tr>
+      <tr><th>L</th><td>Loop on or off</td></tr>
+      <tr><th>R</th><td>Record what you play, or stop recording</td></tr>
+      <tr><th>[ and ]</th><td>Set the loop's start and end to where the playhead is</td></tr>
+      <tr><th>Shift + drag</th><td>On a waveform: choose the loop</td></tr>
+      <tr><th>Ctrl + S</th><td>Save this mix</td></tr>
+      <tr><th>Ctrl + O</th><td>Add songs</td></tr>
+      <tr><th>Ctrl + F</th><td>Find a song</td></tr>
+      <tr><th>Esc</th><td>Close the mixer</td></tr>
+    </table>
+    <h3>In the Mashup</h3>
+    <table class="keys">
+      <tr><th>Space</th><td>Play or pause</td></tr>
+      <tr><th>S</th><td>Split the piece at the playhead</td></tr>
+      <tr><th>Delete</th><td>Remove the selected piece</td></tr>
+      <tr><th>Left / Right</th><td>Move the selected piece by the snap step (with Shift, 10 ms)</td></tr>
+      <tr><th>Alt + drag</th><td>Move a piece freely, without snapping</td></tr>
+      <tr><th>G</th><td>Snap to bars, beats or off</td></tr>
+      <tr><th>B</th><td>Set bar 1: then click the first kick of a bar</td></tr>
+      <tr><th>Right-click</th><td>A menu for the piece: split, fades, first word onto a bar</td></tr>
+      <tr><th>L</th><td>Loop on or off</td></tr>
+      <tr><th>Ctrl + Z / Y</th><td>Undo or redo</td></tr>
+      <tr><th>Ctrl + D</th><td>Duplicate the selected piece</td></tr>
+      <tr><th>+ and -</th><td>Zoom in or out</td></tr>
+      <tr><th>Ctrl + S</th><td>Save the mashup</td></tr>
+    </table>
+    <div class="dlgacts"><button type="button" class="btn primary" id="helpClose">Close</button></div>
+  </dialog>
+</div>
+</body>
+</html>

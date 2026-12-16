@@ -1,0 +1,17 @@
+target/
+/rt/
+/tools/
+/shots/
+/dist/
+/model/*.onnx
+/model/venv/
+/model/torch_home/
+/model/out/
+/model/ref/
+/app/tests/seed/
+/app/tests/media*/
+*.mp3
+*.wav
+*.flac
+*.f32
+__pycache__/
