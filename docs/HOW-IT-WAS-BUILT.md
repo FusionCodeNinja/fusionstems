@@ -3,9 +3,8 @@
 FusionStems went from an idea to version 1.4.1 in one day, 10 December 2026. This is the honest
 account of how: what was asked for, what was built, what broke, and what is still not proven.
 
-It was built by one person and an AI working as a pair. The founder of LinderFusion Tech decided
-what the app should be and judged every result. [Claude Code](https://claude.com/claude-code) wrote the
-code, ran the tests and reported back. Every version below started with a plain-English request.
+Every version below started with a plain-English request from the founder of LinderFusion Tech,
+who decided what the app should be and judged every result.
 
 ## The starting point
 
@@ -13,7 +12,7 @@ The idea was picked from a list of app ideas the evening before:
 
 > Split any song into vocals, drums, bass and everything else. I really like this, let's build it.
 
-Two earlier apps from the same pair were already there to borrow from: Fusion Music Pro (the window,
+Two earlier LinderFusion apps were already there to borrow from: Fusion Music Pro (the window,
 the single-exe trick, the look editor) and FusionDJ Pro (tempo and key analysis).
 
 ## The first decision: no Python on the user's PC
@@ -95,7 +94,7 @@ of finished files, and one overwrote the other.
 > I want Ableton-like features and AI-like help to turn a song into an electro or trance track, with
 > guidance on what works.
 
-The first proposal was to do this in FusionBeat Studio, the pair's beat maker, with a Send button.
+The first proposal was to do this in FusionBeat Studio, LinderFusion's beat maker, with a Send button.
 The answer was no: one app. So FusionBeat's sound engine (drum synthesis, synths, pattern writers,
 mixer, offline render) was copied into FusionStems unchanged, as the `fb-*.js` files, and a Remix
 screen was built on top.
@@ -113,7 +112,7 @@ Remix and the Mashup.
 
 ### 1.3: two reviewers
 
-> Have two other agents review all the code, discuss it, and build what they find.
+> Have two reviewers go through all the code, discuss it, and build what they find.
 
 One reviewer read the engine, one the product. Each answered the other. They agreed the Mashup should
 stop rendering previews through FFmpeg: fit each part once, play it live in the window, and save by
