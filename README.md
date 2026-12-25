@@ -36,7 +36,7 @@ with a stem mixer, a mashup timeline and a guided remix builder in one window.
 
 <a href="https://fusioncodeninja.github.io/fusionstems/"><img src="docs/media/promo-poster.jpg" alt="Play the five-minute FusionStems tour" width="920"></a>
 
-**[Play the five-minute tour](https://fusioncodeninja.github.io/fusionstems/)** &nbsp;·&nbsp; full 1080p copy on the [release page](../../releases/latest)
+**[Play the five-minute tour](https://fusioncodeninja.github.io/fusionstems/)** &nbsp;·&nbsp; [the short reel](https://fusioncodeninja.github.io/fusionstems/#reel) &nbsp;·&nbsp; full 1080p copy on the [release page](../../releases/latest)
 
 </div>
 
