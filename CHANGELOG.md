@@ -1,6 +1,15 @@
 # Changelog
 
-Every version of FusionStems was built and released on 10 December 2026.
+Versions 1.0 to 1.4.1 were built and released on 10 December 2026. 1.5.0 followed on 27 December.
+
+## 1.5.0
+
+- **Songs that fit:** a key wheel of every split song, in the top bar and inside the Mashup. Pick a song, choose "Use its vocals" or "Use its beat", and get the songs that go with it, best first, by key, tempo and energy, with the reason for each. Songs that fit once the vocals move a semitone or two are found as well. "Make this mashup" opens the Mashup with that pair and the key move already set.
+- **Key advice that knows the wheel:** neighbouring and relative keys are left alone, and when keys clash the guide offers the smallest move that fixes it.
+- **Cue points in the Mashup:** where the drums come in, the bass comes in, the vocals start, a breakdown, the drop after it and the outro, read from what is on the timeline. Numbered buttons and markers on the bar numbers; click one or press 1 to 8 to jump.
+- **Land it on the drop:** when the beat has a breakdown, the guide offers to put the first word on the bar the beat comes back in. The right-click menu on a vocal piece does the same.
+- **Cue points in the mixer:** a "Jump to" row with the same places and their times.
+- A song's energy, 1 to 10, is kept and shown beside its tempo and key.
 
 ## 1.4.1
 

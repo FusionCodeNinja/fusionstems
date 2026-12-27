@@ -42,6 +42,9 @@
   let actx = null;
   let drag = null;
   let picking = false;  // waiting for a click that says where bar 1 is
+  let cueList = [];     // cue points of what is on the timeline now: { bar, t, kind, label }
+  const H = window.Harmonic;
+  const CUE = { start: "--ink", in: "--st-drums", drop: "--st-drums", break: "--muted", bass: "--st-bass", vocal: "--st-vocals", outro: "--ink" };
   const cache = new Map();  // hash -> { buf, info }
 
   // ---------------------------------------------------------------- tempo and grid
@@ -334,6 +337,44 @@
     if (!p) return;
     if (loop) { g.fillStyle = css("--sel") || css("--accent"); g.globalAlpha = loopOn ? 0.45 : 0.2; g.fillRect(X(loop[0]), 0, Math.max(2, (loop[1] - loop[0]) * view.pps), 26); g.globalAlpha = 1; }
     grid(g, w, 26, p, true);
+    // Cue points: a line and its number.
+    cueList.forEach((c, i) => {
+      const x = Math.round(X(c.t));
+      if (x < 0 || x > w) return;
+      g.fillStyle = css(CUE[c.kind] || "--ink") || css("--ink");
+      g.fillRect(x, 13, 2, 13); g.fillRect(x, 14, 12, 12);
+      g.fillStyle = css("--ground"); g.font = "700 10px Inter, sans-serif"; g.fillText(String(i + 1), x + 3.5, 23.5);
+    });
+  }
+  // ---------------------------------------------------------------- cue points
+  // How loud each lane is in every bar of the timeline, from the pieces on it now.
+  function barActs(p) {
+    const bar = p.beat * 4, n = Math.max(0, Math.ceil((total(p) - p.g0) / bar - 0.01)), out = {};
+    for (const l of lanes) {
+      if (!l.info || st.mute[l.key]) continue;
+      const a = new Array(n).fill(0), pk = l.info.pk8, rate = l.info.pkRate / 8;
+      for (const c of st.clips) {
+        if (c.lane !== l.key) continue;
+        const s = span(c, p);
+        for (let b = Math.max(0, Math.floor((s.start - p.g0) / bar)); b < n; b++) {
+          const t0 = Math.max(s.start, p.g0 + b * bar), t1 = Math.min(s.end, p.g0 + (b + 1) * bar);
+          if (t1 <= t0) { if (p.g0 + b * bar >= s.end) break; continue; }
+          const i0 = Math.max(0, Math.floor(((t0 - s.start) + c.in / l.rate) * rate)), i1 = Math.min(pk.length, Math.ceil(((t1 - s.start) + c.in / l.rate) * rate));
+          let sum = 0;
+          for (let i = i0; i < i1; i++) sum += pk[i];
+          a[b] = Math.max(a[b], (i1 > i0 ? sum / (i1 - i0) : 0) * ((t1 - t0) / bar));
+        }
+      }
+      out[l.key === "instrumental" ? "other" : l.key] = a;
+    }
+    return out;
+  }
+  function paintCues() {
+    const p = plan(), box = $("mxCues");
+    cueList = p && ready() ? H.stemCues(barActs(p), p.beat * 4, p.g0) : [];
+    box.replaceChildren(...(cueList.length > 1 ? [h("span", { class: "hint", text: "Jump to" }), ...cueList.map((c, i) => h("button", { type: "button", class: "cue", "data-kind": c.kind, style: `--c: var(${CUE[c.kind] || "--ink"})`, title: `${c.label}: bar ${c.bar + 1} (${i + 1})`, onclick: (e) => { e.currentTarget.blur(); seek(c.t); } }, [h("i"), h("span", { text: `${i + 1} ${c.label}` }), h("small", { text: `bar ${c.bar + 1}` })]))] : []));
+    box.hidden = cueList.length < 2;
+    paintRuler();
   }
   function wave(g, l, c, x0, x1, top, hgt, p) {
     const info = l.info, s0 = span(c, p).start;
@@ -503,8 +544,14 @@
       const best = A.jobs().filter((j) => hasBeat(j) && j.id !== st.a && j.id !== st.b).map((j) => ({ j, s: score(j) })).filter((x) => x.s && x.s.move <= 0.08 && x.s.ks != null && Math.abs(x.s.ks) <= 1).sort((x, y) => x.s.cost - y.s.cost)[0];
       if (best && cur && best.s.cost < cur.cost - 4) out.push({ id: "better", text: `"${best.j.title}" would suit these vocals better as the beat: ${best.s.ks === 0 ? "the same key" : `${plural(Math.abs(best.s.ks), "semitone")} apart`} and a ${(best.s.move * 100).toFixed(0)}% tempo change.`, fix: ["Use it as the beat", () => { $("mxB").value = best.j.id; pair().catch(fail); }] });
     }
+    // Keys that share their notes go together without being the same key.
+    const relNow = d != null ? H.relation(jb.camelot, H.shift(ja.camelot, st.semis)) : null;
+    const near = d != null ? H.bestShift(jb.camelot, ja.camelot, 3) : null;
+    const moveTo = (n) => () => { st.semis = n; $("mxSemi").value = String(n); replan(); };
     if (d != null) {
       if (d === st.semis) out.push({ id: "key", kind: "good", text: d === 0 ? "The keys fit as they are." : "The vocals are in the beat's key now." });
+      else if (relNow.score >= 9) out.push({ id: "key", kind: "good", text: `The keys go together${st.semis ? " now" : " as they are"}: ${relNow.id === "relative" ? "one is the relative of the other" : "they are neighbours on the key wheel"}, so they share their notes.` });
+      else if (near.rel.score >= 9 && near.semis !== st.semis && Math.abs(near.semis) < Math.abs(d)) out.push({ id: "key", text: `The vocals' key clashes with the beat's. ${plural(Math.abs(near.semis), "semitone")} ${near.semis > 0 ? "up" : "down"} puts them in a key that goes with it.`, fix: [`Move the vocals ${plural(Math.abs(near.semis), "semitone")} ${near.semis > 0 ? "up" : "down"}`, moveTo(near.semis)] });
       else if (Math.abs(d) <= 3) out.push({ id: "key", text: `The vocals are ${plural(Math.abs(d), "semitone")} away from the beat's key, so notes will clash.`, fix: [`Move the vocals ${plural(Math.abs(d), "semitone")} ${d > 0 ? "up" : "down"}`, () => { st.semis = d; $("mxSemi").value = String(d); replan(); }] });
       else out.push({ id: "key", kind: "warn", text: `These keys are far apart (${plural(Math.abs(d), "semitone")}). Moving vocals that far sounds unnatural, so a different pair of songs will fit better.`, fix: [`Move them anyway (${d > 0 ? "up" : "down"} ${Math.abs(d)})`, () => { st.semis = d; $("mxSemi").value = String(d); replan(); }] });
     }
@@ -520,6 +567,11 @@
         if (db >= 8 && ab < db - 0.5) out.push({ id: "drums", text: `The vocals start before the drums come in (bar ${db / 4 + 1}).`, fix: [`Start the vocals at bar ${db / 4 + 1}`, () => land(c, db)] });
       }
     }
+    // A breakdown in the beat: the bar it comes back in on is the strongest place for a first line.
+    {
+      const drop = cueList.find((q) => q.kind === "drop");
+      if (drop && v && v.info && v.info.phrases.length && c && Math.abs(anchorBeats(c, p) - drop.bar * 4) > 0.5) out.push({ id: "drop", text: `The beat stops and comes back in at bar ${drop.bar + 1}. A first line that lands there hits hardest.`, fix: [`Put the first word on bar ${drop.bar + 1}`, () => land(c, drop.bar * 4)] });
+    }
     const beatEnd = Math.max(0, ...st.clips.filter((c) => c.lane !== "vocals").map((c) => span(c, p).end));
     const over = st.clips.filter((c) => c.lane === "vocals" && span(c, p).end > beatEnd + 1);
     if (beatEnd && over.length) out.push({ id: "tail", text: "The vocals carry on after the beat has ended.", fix: ["Cut the vocals off where the beat ends", () => edit(() => { for (const c of over) { const s = span(c, p); if (s.start >= beatEnd) st.clips.splice(st.clips.indexOf(c), 1); else c.out = c.in + (beatEnd - s.start) * p.ra; } })] });
@@ -528,6 +580,7 @@
   }
   function paintGuide() {
     if (!st) return;
+    paintCues();
     $("mxFound").replaceChildren(...found().map((t) => h("li", { text: t })));
     const list = tips();
     $("mxTips").replaceChildren(...(list.length ? list.map((t) => h("li", { class: t.kind || "", "data-tip": t.id }, [h("span", { text: t.text }), t.fix && h("button", { type: "button", class: "btn small", text: t.fix[0], onclick: t.fix[1] }), t.fix2 && h("button", { type: "button", class: "btn small", text: t.fix2[0], onclick: t.fix2[1] })])) : [h("li", { class: "good" }, [h("span", { text: "Nothing stands out. Press Play and trust your ears." })])]));
@@ -680,6 +733,7 @@
       add("Duplicate", duplicate);
       add("Delete", remove);
       if (c.lane === "vocals" && lane("vocals").info.phrases.length) { const ab = anchorBeats(c, p), bar = Math.max(0, Math.round(ab / 4)); add(`Put its first word on bar ${bar + 1}`, () => land(c, bar * 4)); }
+      if (c.lane === "vocals" && lane("vocals").info.phrases.length) for (const q of cueList.filter((q) => q.kind === "in" || q.kind === "drop").slice(0, 3)) add(`Put its first word on the ${q.label.toLowerCase()} (bar ${q.bar + 1})`, () => land(c, q.bar * 4));
       add("Fade in over one beat", () => edit(() => { c.fi = Math.min(p.beat, (s.end - s.start) / 2); }));
       add("Fade out over one beat", () => edit(() => { c.fo = Math.min(p.beat, (s.end - s.start) / 2); }));
       add("Remove its fades", () => edit(() => { c.fi = 0; c.fo = 0; }), !((c.fi || 0) > FADE || (c.fo || 0) > FADE));
@@ -850,6 +904,7 @@
   function gains() {
     if (live) for (const l of lanes) live.nodes.lanes[l.key].gain.setTargetAtTime(gainOf(l.key), live.ctx.currentTime, 0.015);
     for (const l of lanes) paintLane(l);
+    paintCues();
     keepSoon();
   }
   const paintVols = () => { for (const l of lanes) { const r = l.canvas.parentElement.querySelector("input[type=range]"); r.value = String(Math.round((st.vol[l.key] == null ? 1 : st.vol[l.key]) * 100)); } };
@@ -870,7 +925,7 @@
     st.clips = [{ id: nextId++, lane: "vocals", in: 0, out: ja.seconds || 600, at: lo + (4 - mod < 0.01 ? 0 : mod) },
       ...beatKeys(jb).map((k) => ({ id: nextId++, lane: k, in: 0, out: jb.seconds || 600, at: lo }))];
   }
-  async function pair(fromKept = true) {
+  async function pair(fromKept = true, semis = 0) {
     const my = ++token;
     stop();
     const a = $("mxA").value, b = $("mxB").value;
@@ -883,7 +938,7 @@
       if (j && !(j.bpm > 0)) { status("Finding the tempo and key…"); try { Object.assign(j, await call("analyse", { id })); } catch (e) { toast(`${e.message} Type its tempo yourself.`, true, 8000); } if (my !== token) return; }
     }
     const ja = job(a), jb = job(b), k = fromKept ? kept(a, b) : null;
-    st = k ? { ...k, a, b, fresh: false } : { a, b, bpmA: ja.bpm ? r2(ja.bpm) : "", bpmB: jb.bpm ? r2(jb.bpm) : "", gridB: null, mode: "middle", semis: 0, snap: "bar", duck: false, clips: [], vol: {}, mute: {}, solo: {}, fresh: true };
+    st = k ? { ...k, a, b, fresh: false } : { a, b, bpmA: ja.bpm ? r2(ja.bpm) : "", bpmB: jb.bpm ? r2(jb.bpm) : "", gridB: null, mode: "middle", semis: clamp(Math.round(semis) || 0, -12, 12), snap: "bar", duck: false, clips: [], vol: {}, mute: {}, solo: {}, fresh: true };
     st.solo = {};
     $("mxBpmA").value = String(st.bpmA); $("mxBpmB").value = String(st.bpmB); $("mxSemi").value = String(st.semis);
     $("mxName").value = (k && k.name) || `${ja.title} vocals x ${jb.title}`.slice(0, 90);
@@ -897,7 +952,9 @@
   function replan() { if (!st.clips.length) layout(); paintTools(); paintGuide(); load().catch(fail); keepSoon(); }
 
   // ---------------------------------------------------------------- open and close
-  function open() {
+  // pre: { a, b, semis } opens with that pair (from Songs that fit).
+  function open(pre) {
+    pre = pre && pre.a && pre.b ? pre : null;
     const va = A.jobs().filter(hasVocals), vb = A.jobs().filter(hasBeat);
     if (!va.length || !vb.length || (va.length === 1 && vb.length === 1 && va[0].id === vb[0].id)) {
       toast("A mashup needs two split songs: one with its vocals saved and another with its beat (drums, bass, other or an instrumental).", true, 9000);
@@ -913,17 +970,22 @@
     if (openId && va.some((j) => j.id === openId)) $("mxA").value = openId;
     const other = vb.find((j) => j.id !== $("mxA").value);
     if (other) $("mxB").value = other.id;
+    if (pre && va.some((j) => j.id === pre.a) && vb.some((j) => j.id === pre.b)) { $("mxA").value = pre.a; $("mxB").value = pre.b; }
     $("mash").hidden = false;
     $("mixer").hidden = true;
-    pair().catch(fail);
+    // A pair chosen in Songs that fit starts fresh, with the key move it was chosen for.
+    if (pre) { keepNow(); try { localStorage.removeItem(`fsmash:${$("mxA").value}:${$("mxB").value}`); } catch (_) { /* nothing kept */ } }
+    pair(!pre, pre ? pre.semis : 0).catch(fail);
   }
+  const openWith = (a, b, semis) => open({ a, b, semis });
   // quiet: another page is opening straight away, so the song list and mixer stay as they are.
   function close(quiet) {
     try { stop(); } catch (e) {}
     keepNow(); token++;
     $("mash").hidden = true;
     closeMenu();
-    st = null; lanes = []; cache.clear();
+    st = null; lanes = []; cache.clear(); cueList = [];
+    $("mxCues").hidden = true;
     window.__mxReady = false;
     if (quiet === true) return;
     A.render();
@@ -1008,13 +1070,14 @@
     else if (e.key === "ArrowLeft" || e.key === "ArrowRight") { if (e.target.closest("input[type=range]")) return; e.preventDefault(); nudge(e.key === "ArrowLeft" ? -1 : 1, e.shiftKey); }
     else if (e.key === "Home") { e.preventDefault(); seek(0); view.t0 = 0; paintAll(); }
     else if (k === "l") $("mxLoop").click();
+    else if (/^Digit[1-8]$/.test(e.code) && !e.shiftKey && !e.altKey) { const q = cueList[Number(e.code.slice(5)) - 1]; if (q) seek(q.t); }
     else if (k === "g") { st.snap = { bar: "beat", beat: "off", off: "bar" }[st.snap]; paintTools(); toast(`Snap: ${{ bar: "bars", beat: "beats", off: "off" }[st.snap]}`); }
     else if (e.key === "+" || e.key === "=") zoom(1.6);
     else if (e.key === "-") zoom(1 / 1.6);
     else if (e.key === "Escape") { if (picking) $("mxBar1").click(); closeMenu(); sel = null; paintAll(); }
   });
 
-  window.Mash = { open, close };
+  window.Mash = { open, close, openWith, hasVocals, hasBeat };
   // For the test suite.
-  window.__mx = { lateAt, fades, hitNear, picking: () => picking, state: () => st, lanes: () => lanes, plan, span, anchorBeats, anchorSrc, where, view: () => view, X, T, HEAD, now, render, tips, found, total, keyShift, sel: () => sel, playing: () => !!live, loop: () => (loopOn ? loop : null), singing: () => singing(plan()), undo: () => undo.length };
+  window.__mx = { lateAt, fades, hitNear, picking: () => picking, state: () => st, lanes: () => lanes, plan, span, anchorBeats, anchorSrc, where, view: () => view, X, T, HEAD, now, render, tips, found, total, keyShift, sel: () => sel, playing: () => !!live, loop: () => (loopOn ? loop : null), singing: () => singing(plan()), undo: () => undo.length, cues: () => cueList, pos: () => pos };
 })();

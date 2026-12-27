@@ -57,7 +57,7 @@ with sync_playwright() as p:
     check("its own Studio look, dark, square corners", acc == "#4d8dff" and ev("getComputedStyle(document.getElementById('addBtn')).borderRadius") == "2px" and ev("document.documentElement.dataset.theme") == "dark", acc)
     check("defaults: 4 parts, Normal, WAV 16-bit, one folder", sel("sixSeg") == ["4 parts"] and sel("qSeg") == ["Normal"] and sel("fmtSeg") == ["WAV"] and sel("bitsSeg") == ["16-bit"] and sel("whereSeg") == ["One folder"] and sel("nameSeg") == ["Song (Vocals)"], (sel("qSeg"), sel("bitsSeg")))
     check("all four parts and the instrumental are ticked; guitar and piano are not offered", ev("[...document.querySelectorAll('#partChecks input')].map(c => [c.dataset.part, c.checked])") == [["vocals", True], ["drums", True], ["bass", True], ["other", True]] and ev("[...document.querySelectorAll('#extraChecks input')].map(c => c.checked)") == [True, False, False])
-    check("the version shows", "Version 1.4.1" in pg.locator("#ver").inner_text())
+    check("the version shows", "Version 1.5.0" in pg.locator("#ver").inner_text())
     check("no sideways scroll", ev("document.documentElement.scrollWidth <= innerWidth"))
     pg.screenshot(path=f"{SHOTS}/01-empty.png")
 
@@ -191,6 +191,8 @@ with sync_playwright() as p:
     pg.click("#recBtn"); time.sleep(1.2); pg.keyboard.press("r")
     r2 = wait(lambda: (lambda v: v if v and v["label"] == "Recording 2" else None)(ev("window.__recSaved")), 60)
     check("R stops it too, and the next take gets the next number", r2 and "Club clip (Recording 2).mp3" in ls(r"C:\FSTest\out\Club clip"), r2)
+    # Focus is still on Record after the click: Space there would press Record again.
+    ev("document.activeElement && document.activeElement.blur()")
     if ev("window.__fs.mix.playing"): pg.keyboard.press("Space")
 
     # ---------- a new beat in place of the song's drums

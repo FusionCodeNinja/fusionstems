@@ -13,7 +13,7 @@ button:disabled { cursor: default; opacity: .5; }
 
 .app { height: 100%; display: flex; flex-direction: column; }
 .top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 16px; background: var(--top-bg, var(--surface)); border-bottom: 1px solid var(--line); }
-.search { flex: 1; max-width: 320px; padding: 7px 10px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--ground); user-select: text; }
+.search { flex: 1; min-width: 0; max-width: 320px; padding: 7px 10px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--ground); user-select: text; }
 .brand { display: flex; align-items: center; gap: 10px; }
 .logo { width: 28px; height: 28px; }
 .logo-bg { fill: var(--ground); }
@@ -265,3 +265,45 @@ dialog .check { margin-top: 4px; }
 .finish { display: flex; align-items: center; gap: 6px 14px; flex-wrap: wrap; padding: 6px 16px; border-bottom: 1px solid var(--line); font-size: 13px; }
 .finish input[type="range"] { width: 90px; }
 .finish #louderSay { min-width: 46px; font-variant-numeric: tabular-nums; }
+
+/* ---- 1.5: cue points, and Songs that fit (the key wheel) ---- */
+.mxcues, .cuerow { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.cuerow { padding: 6px 16px; }
+.cue { display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+.cue i { width: 8px; height: 8px; background: var(--c, var(--ink)); flex: none; }
+.cue small { color: var(--muted); font-weight: 500; font-size: 11.5px; }
+.cue:hover { border-color: var(--c, var(--accent)); }
+dialog.fit { width: min(900px, 94vw); max-height: 88vh; padding: 16px 18px; }
+dialog.fit[open] { display: flex; flex-direction: column; gap: 12px; }
+.fithead { display: flex; align-items: center; gap: 10px; }
+.fitpick { display: flex; align-items: center; gap: 8px 14px; flex-wrap: wrap; }
+.fitpick #fitBase { max-width: 260px; }
+.fitbody { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 18px; min-height: 0; flex: 1; }
+.fitwheel { display: flex; flex-direction: column; gap: 8px; }
+.fitmain { display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 0; }
+.fitlist { list-style: none; margin: 0; padding: 0; overflow-y: auto; min-height: 120px; max-height: 46vh; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--sunk, var(--ground)); }
+.fitlist:empty { display: none; }
+.fitrow { display: grid; grid-template-columns: minmax(0, 1fr) 70px auto; gap: 4px 12px; align-items: center; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+.fitrow:last-child { border-bottom: 0; }
+.fitname { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.fitname b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
+.kchip { flex: none; padding: 1px 6px; border-radius: var(--r-sm); font-style: normal; font-size: 11.5px; font-weight: 800; color: #0b0b0b; }
+.fitbar { height: 6px; background: var(--line); }
+.fitbar i { display: block; height: 100%; background: var(--accent); }
+.fitwhy { grid-column: 1 / -1; font-size: 12.5px; color: var(--muted); }
+.fittodo { margin: 0; font-size: 13px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.camwheel { width: 100%; max-width: 250px; height: auto; display: block; }
+.camwheel .seg { cursor: pointer; outline: none; }
+.camwheel .seg path { stroke: var(--surface); stroke-width: 1.5; }
+.camwheel .seg.far path { opacity: .22; }
+.camwheel .seg.rel-diagonal path { opacity: .6; }
+.camwheel .seg.rel-same path { stroke: var(--ink); stroke-width: 3.5; }
+.camwheel .seg.picked path, .camwheel .seg:focus-visible path { stroke: var(--accent); stroke-width: 3.5; opacity: 1; }
+.camwheel .seg:hover path { opacity: 1; }
+.camwheel text { text-anchor: middle; pointer-events: none; fill: #0b0b0b; }
+.camwheel .wk { font-size: 12px; font-weight: 800; }
+.camwheel .wc { font-size: 9.5px; font-weight: 700; opacity: .75; }
+.camwheel .seg.far text { fill: var(--muted); }
+.camwheel .wmid { fill: var(--ink); font-size: 22px; font-weight: 800; }
+.camwheel .wmid2 { fill: var(--muted); font-size: 9.5px; }
+@media (max-width: 1100px) { .top { gap: 10px; } .topacts { gap: 6px; } .topacts .btn { padding: 7px 10px; } }

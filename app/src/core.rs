@@ -681,12 +681,13 @@ impl Core {
                     j["key"] = json!(r.key);
                     j["camelot"] = json!(r.camelot);
                     j["grid"] = json!(r.grid);
+                    j["energy"] = json!(r.energy);
                     j["drift"] = json!(r.drift_ms);
                     j["beatmap"] = json!(r.map);
                 });
                 let st = self.shared.state.lock().unwrap_or_else(|e| e.into_inner());
                 self.shared.save_jobs(&st);
-                Ok(json!({"bpm": r.bpm, "key": r.key, "camelot": r.camelot, "grid": r.grid, "drift": r.drift_ms}))
+                Ok(json!({"bpm": r.bpm, "key": r.key, "camelot": r.camelot, "grid": r.grid, "drift": r.drift_ms, "energy": r.energy}))
             }
             "mash" => self.mash(a),
             "mash_warp" => self.shared.mash_warp(a),
@@ -966,6 +967,7 @@ fn run(sh: &Shared, job: &Value, cancel: &AtomicBool, loaded: &mut Option<Loaded
             j["key"] = json!(key);
             j["camelot"] = json!(a.camelot);
             j["grid"] = json!(a.grid);
+            j["energy"] = json!(a.energy);
             j["drift"] = json!(a.drift_ms);
             j["beatmap"] = json!(a.map);
         });

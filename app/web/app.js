@@ -197,7 +197,7 @@
 
   // ---------------------------------------------------------------- songs
   const detail = (j) => (j.format === "mp3" ? `MP3 ${j.mp3Rate || 320}` : `${String(j.format).toUpperCase()} ${j.wavBits === 32 && j.format === "flac" ? 24 : j.wavBits || 16}-bit`);
-  const tempoKey = (j) => [j.bpm ? `${Math.round(j.bpm)} BPM` : "", j.key ? `${j.key}${j.camelot ? ` (${j.camelot})` : ""}` : ""].filter(Boolean).join(" · ");
+  const tempoKey = (j) => [j.bpm ? `${Math.round(j.bpm)} BPM` : "", j.key ? `${j.key}${j.camelot ? ` (${j.camelot})` : ""}` : "", j.energy ? `energy ${j.energy}` : ""].filter(Boolean).join(" · ");
   const stateText = (j) => {
     if (j.status === "queued") return "Waiting its turn";
     if (j.status === "working") {
@@ -726,6 +726,7 @@
     for (const c of mix.chains) { c.gain.disconnect(); c.merge.disconnect(); c.an.disconnect(); }
     mix.chains = [];
     openId = null;
+    if (window.Fit) window.Fit.mixerCues(null);
     $("mixer").hidden = true;
     for (const li of $("list").children) li.classList.remove("open");
   }
@@ -828,6 +829,7 @@
       $("playBtn").disabled = false;
       $("saveMixBtn").disabled = false; $("recBtn").disabled = !!rec.saving;
       drawAll();
+      if (window.Fit) window.Fit.mixerCues(j, bufs);
     } catch (err) {
       if (token === mix.token) fail(err);
     } finally {
@@ -953,5 +955,5 @@
   window.__fs = { call, mix, jobs: () => jobs, settings: () => settings, pos, effective, addResult };
   // What the Remix screen (remix.js) borrows from here.
   window.__beatState = () => ({ on: beat.on, i: beat.i, style: beat.style, seed: beat.seed, busy: beat.busy });
-  window.__app = { call, toast, fail, h, $, fmt, clamp, css, jobs: () => jobs, openId: () => openId, pauseMixer: pause, closeMixer, render };
+  window.__app = { call, toast, fail, h, $, fmt, clamp, css, jobs: () => jobs, openId: () => openId, pauseMixer: pause, closeMixer, render, seekMixer: (t) => seek(t) };
 })();

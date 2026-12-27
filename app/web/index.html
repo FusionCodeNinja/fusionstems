@@ -13,9 +13,11 @@
 <script src="fb-engine.js" defer></script>
 <script src="fb-music.js" defer></script>
 <script src="fb-starters.js" defer></script>
+<script src="harmonic.js" defer></script>
 <script src="app.js" defer></script>
 <script src="remix.js" defer></script>
 <script src="mash.js" defer></script>
+<script src="fit.js" defer></script>
 </head>
 <body>
 <div class="app" id="app">
@@ -28,6 +30,7 @@
     <div class="topacts">
       <button type="button" class="btn primary" id="addBtn" title="Add songs (Ctrl+O)">Add songs</button>
       <button type="button" class="btn" id="mashBtn" title="Put one song's vocals over another song's beat">Mashup</button>
+      <button type="button" class="btn" id="fitBtn" title="The key wheel: which of your split songs go together by key and tempo">Songs that fit</button>
       <button type="button" class="btn" id="remixBtn" title="Rebuild a split song as an electro or trance track, with a guide">Remix</button>
       <button type="button" class="btn" id="outBtn" title="Open the folder the parts are saved in">Output folder</button>
       <button type="button" class="btn" id="lookBtn" title="Themes, colours, text size">Colours</button>
@@ -190,6 +193,7 @@
             <label class="inl"><span>Hiss</span><select id="hissSel" aria-label="Take hiss off saved files"><option value="0">Leave it</option><option value="1">Take a little off</option><option value="2">Take a lot off</option></select></label>
             <label class="inl"><span>Louder</span><input type="range" id="louder" min="0" max="12" step="1" value="0" aria-label="Make saved files louder"><span class="hint" id="louderSay">as it is</span></label>
         </div>
+        <div class="cuerow" id="cueRow" role="group" aria-label="Cue points" hidden></div>
         <div class="beatbar" id="beatBar" hidden>
           <b>New beat</b>
           <label class="inl"><span>Style</span><select id="beatStyle"></select></label>
@@ -207,6 +211,7 @@
           <button type="button" class="btn small" id="mxBack">Back to songs</button>
           <h2>Mashup</h2>
           <span class="grow"></span>
+          <button type="button" class="btn small" id="mxMatch" title="The key wheel: find the songs that go best with these vocals, or with this beat">Songs that fit</button>
           <label class="inl"><span>Vocals from</span><select id="mxA"></select></label>
           <label class="inl"><input type="number" id="mxBpmA" min="40" max="240" step="0.01" aria-label="Tempo of the vocals' song"><span>BPM</span></label>
           <span class="hint" id="mxKeyA"></span>
@@ -252,6 +257,7 @@
               <button type="button" class="btn small" id="mxUndo" title="Undo (Ctrl+Z)">Undo</button>
               <button type="button" class="btn small" id="mxRedo" title="Redo (Ctrl+Y)">Redo</button>
             </div>
+            <div class="mxcues" id="mxCues" role="group" aria-label="Cue points" hidden></div>
             <div class="mxlanes" id="mxLanes">
               <div class="mxrow ruler"><div class="mxlhead"><span class="mxzoom"><span class="hint">Zoom</span><button type="button" class="tg" id="mxZoomOut" title="Zoom out (-)" aria-label="Zoom out">-</button><button type="button" class="tg" id="mxZoomIn" title="Zoom in (+)" aria-label="Zoom in">+</button><button type="button" class="tg wide" id="mxFit" title="Show the whole mashup">Fit</button></span></div><canvas id="mxRuler" class="mxwave"></canvas></div>
               <div id="mxRows"></div>
@@ -354,6 +360,26 @@
     </form>
   </dialog>
 
+  <dialog id="fitDlg" class="fit" aria-label="Songs that fit">
+    <div class="fithead"><h3>Songs that fit</h3><span class="grow"></span><button type="button" class="btn small" id="fitClose">Close</button></div>
+    <div class="fitpick">
+      <label class="inl"><span>Song</span><select id="fitBase" aria-label="The song to find partners for"></select></label>
+      <div class="seg small" role="radiogroup" aria-label="What to take from this song" id="fitRole">
+        <button type="button" role="radio" data-v="vocals">Use its vocals</button>
+        <button type="button" role="radio" data-v="beat">Use its beat</button>
+      </div>
+      <label class="inl"><span>Tempos up to</span><select id="fitApart"><option value="8">8% apart</option><option value="16" selected>16% apart</option><option value="30">30% apart</option></select></label>
+      <label class="inl"><span>Move the vocals</span><select id="fitShift"><option value="0">not at all</option><option value="1">up to 1 semitone</option><option value="2" selected>up to 2 semitones</option><option value="3">up to 3 semitones</option></select></label>
+    </div>
+    <div class="fitbody">
+      <div class="fitwheel"><div id="fitWheelBox"></div><p class="hint" id="fitWheelSay"></p></div>
+      <div class="fitmain">
+        <p class="hint" id="fitSay"></p>
+        <ul class="fitlist" id="fitList"></ul>
+        <p class="fittodo" id="fitTodo" hidden><span id="fitTodoSay"></span> <button type="button" class="btn small" id="fitAnalyse">Find their tempo and key</button></p>
+      </div>
+    </div>
+  </dialog>
   <dialog id="helpDlg">
     <h3>Keyboard shortcuts</h3>
     <table class="keys">
@@ -383,6 +409,7 @@
       <tr><th>B</th><td>Set bar 1: then click the first kick of a bar</td></tr>
       <tr><th>Right-click</th><td>A menu for the piece: split, fades, first word onto a bar</td></tr>
       <tr><th>L</th><td>Loop on or off</td></tr>
+      <tr><th>1 to 8</th><td>Jump to that cue point</td></tr>
       <tr><th>Ctrl + Z / Y</th><td>Undo or redo</td></tr>
       <tr><th>Ctrl + D</th><td>Duplicate the selected piece</td></tr>
       <tr><th>+ and -</th><td>Zoom in or out</td></tr>

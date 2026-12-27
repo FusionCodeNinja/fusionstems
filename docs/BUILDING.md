@@ -106,7 +106,9 @@ Python with Playwright on the Linux side, and a build with `--features test-hook
 feature opens the WebView2 debugging port and is never in a release build.
 
 The test audio is not in the repo. `app/tests/make_seed.py` generates the two made-up songs the Mashup
-tests use.
+tests use, and `app/tests/make_seed_fit.py` the ones for Songs that fit and the cue points
+(`SEED=seedfit tests/seed.sh`). `node tests/harmonic_test.js` checks the key matching and cue logic
+without the app.
 
 The paths in the test scripts and in `app/src/tests.rs` were changed for this repo, and the tests have
 not been re-run from it.

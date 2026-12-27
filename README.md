@@ -9,7 +9,7 @@
 A Windows app that splits a song into its parts on your own PC,
 with a stem mixer, a mashup timeline and a guided remix builder in one window.
 
-![Version 1.4.1](https://img.shields.io/badge/version-1.4.1-4d8dff?style=flat-square)
+![Version 1.5.0](https://img.shields.io/badge/version-1.5.0-4d8dff?style=flat-square)
 ![Windows 10 and 11](https://img.shields.io/badge/Windows-10%20%7C%2011-2b88d8?style=flat-square)
 ![Rust](https://img.shields.io/badge/built%20with-Rust%20%2B%20WebView2-f46623?style=flat-square)
 ![Runs offline](https://img.shields.io/badge/runs-100%25%20offline-3ddc84?style=flat-square)
@@ -53,6 +53,8 @@ Drop a song on the window. A few minutes later you have each part as its own fil
 | **Record a performance** | Press Record and every mute, solo and fader move goes into an MP3 as you play it. |
 | **New beat** | Swap the song's drums for a new beat in seven club styles, written at the song's tempo and sitting on its bar lines. |
 | **Mashups on a timeline** | The vocals of one song over the beat of another. Both are fitted to one tempo, and you drag, trim, cut and fade the pieces like in a music program. |
+| **Songs that fit** | A key wheel of every song you have split. Pick a song, choose its vocals or its beat, and get the songs that go with it, best first, by key, tempo and energy. One click opens the mashup with the key move already set. |
+| **Cue points** | Where the drums come in, the breakdown, the drop and the outro, read from the separate parts. Jump to them in the mixer and on the Mashup timeline, and land a first line on the drop. |
 | **Guided remix** | Rebuild the song as Trance, Electro House, Future Rave and more. A guide picks the vocal hook, writes new drums, bass and chords in the song's key, and tells you what does not work. |
 | **Tempo and key** | Every song gets its BPM and key, shown in the list and written into MP3 and FLAC tags. |
 | **Yours to style** | 21 looks, light and dark, and every colour can be changed. |
@@ -82,6 +84,10 @@ Drop a song on the window. A few minutes later you have each part as its own fil
 <td width="50%"><img src="docs/images/05-save-mix.png" alt="Save this mix"><br><sub><b>Save this mix</b>: speed, key, or just the loop</sub></td>
 </tr>
 <tr>
+<td><img src="docs/images/40-songs-that-fit.png" alt="Songs that fit"><br><sub><b>Songs that fit</b>: the key wheel and the best partners</sub></td>
+<td><img src="docs/images/41-mashup-cues.png" alt="Cue points on the Mashup timeline"><br><sub><b>Cue points</b>: drums in, breakdown, drop, outro</sub></td>
+</tr>
+<tr>
 <td><img src="docs/images/31-mashup-phrases.png" alt="Vocals cut into phrases"><br><sub><b>Phrases</b>: the vocals cut at their silences</sub></td>
 <td><img src="docs/images/09-waveforms.png" alt="Waveform styles"><br><sub><b>Waveforms</b>: solid, bars or half</sub></td>
 </tr>
@@ -97,7 +103,7 @@ Drop a song on the window. A few minutes later you have each part as its own fil
 
 ## Install
 
-1. Download **FusionStems-1.4.1.zip** from [Releases](../../releases/latest). It is about 247 MB, because the splitting engine comes with it.
+1. Download **FusionStems-1.5.0.zip** from [Releases](../../releases/latest). It is about 247 MB, because the splitting engine comes with it.
 2. Unzip the whole folder somewhere (Desktop or Documents is fine).
 3. Double-click `FusionStems.exe`.
 
@@ -187,8 +193,8 @@ The full steps, including exporting the model, are in [docs/BUILDING.md](docs/BU
 ## Tested, and not tested
 
 Every release was driven end to end on a Windows Server 2022 test machine, through the real exe.
-For 1.4.1 that was 310 checks in five suites: switching between screens 32, Mashup 93, mixer and settings 104,
-drag and drop and engine 12, Remix 69. Measured in those runs:
+For 1.5.0 that was 373 checks in six suites: switching between screens 32, Mashup 93, Songs that fit and cue
+points 63, mixer and settings 104, drag and drop and engine 12, Remix 69. Measured in those runs:
 
 - the parts added together give the original song back;
 - the Windows build's output matches the Linux engine's at 88 dB;
@@ -207,7 +213,7 @@ What has **not** been tested, said plainly:
 
 ## Version history
 
-See [CHANGELOG.md](CHANGELOG.md). Six releases, 1.0 to 1.4.1.
+See [CHANGELOG.md](CHANGELOG.md). Seven releases, 1.0 to 1.5.0.
 
 ## Credits
 

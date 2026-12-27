@@ -25,6 +25,8 @@ pub fn web_file(path: &str) -> Option<(&'static [u8], &'static str)> {
         "app.js" => (include_bytes!("../web/app.js"), "text/javascript"),
         "remix.js" => (include_bytes!("../web/remix.js"), "text/javascript"),
         "mash.js" => (include_bytes!("../web/mash.js"), "text/javascript"),
+        "harmonic.js" => (include_bytes!("../web/harmonic.js"), "text/javascript"),
+        "fit.js" => (include_bytes!("../web/fit.js"), "text/javascript"),
         "fb-dsp.js" => (include_bytes!("../web/fb-dsp.js"), "text/javascript"),
         "fb-sounds.js" => (include_bytes!("../web/fb-sounds.js"), "text/javascript"),
         "fb-synth.js" => (include_bytes!("../web/fb-synth.js"), "text/javascript"),
